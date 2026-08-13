@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ff9800">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Conso Véhicule</title>
+<style>
+:root{--orange:#ff9800;--orange-dark:#e68900;--orange-soft:#fff3df;--bg:#f3f4f6;--card:#fff;--text:#171717;--muted:#737373;--border:#e4e4e7;--shadow:0 3px 12px rgba(0,0,0,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#111315;--card:#1b1e21;--text:#f5f5f5;--muted:#a1a1aa;--border:#30343a;--orange-soft:#30240f;--shadow:0 3px 12px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.35}
+button,input,select{font:inherit}button{cursor:pointer}
+header{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px max(16px,calc((100% - 1040px)/2));min-height:72px}
+header h1{font-size:25px;line-height:1.05;margin:0 0 3px;font-weight:800}header small{font-size:14px;opacity:.9}
+#refresh{border:0;background:rgba(255,255,255,.15);color:#fff;width:48px;height:48px;border-radius:15px;font-size:24px}
+main{width:min(1040px,100%);margin:0 auto;padding:16px 16px 36px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;height:44px;padding:0 17px;border:1px solid var(--border);border-radius:13px;background:var(--card);color:var(--text);font-weight:750;box-shadow:var(--shadow)}
+.tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.hero{padding:22px}.hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:var(--muted)}
+.btn{border:0;border-radius:13px;padding:12px 16px;font-weight:750;background:var(--orange);color:#fff}.btn.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}.btn.danger{background:#d32f2f}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:15px}.stat .value{font-size:22px;font-weight:800}.stat .label{color:var(--muted);margin-top:3px}
+label{display:flex;flex-direction:column;gap:6px;color:var(--muted)}input,select{width:100%;height:46px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);padding:0 12px;outline:none}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form .full{grid-column:1/-1}
+.fill{display:flex;justify-content:space-between;gap:12px;align-items:center}.fill-main{min-width:0}.fill-title{font-weight:800}.fill-meta{color:var(--muted);margin-top:3px}.fill-actions{display:flex;gap:6px;flex:0 0 auto}.iconbtn{width:40px;height:40px;border:1px solid var(--border);border-radius:11px;background:var(--card);color:var(--text)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:20}.modal.open{display:flex}
+.sheet{width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--card);border-radius:20px;padding:18px}.sheet h3{margin:0 0 15px;font-size:20px}
+.notice{padding:12px;border-radius:12px;background:var(--orange-soft);margin-bottom:12px}
+@media(max-width:650px){.grid3{grid-template-columns:1fr}.form{grid-template-columns:1fr}.fill{align-items:flex-start}.fill-actions{flex-direction:column}.hero h2{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div><h1>Conso Véhicule</h1><small>Suivi de consommation et des coûts</small></div><button id="refresh" aria-label="Actualiser">↻</button></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-page="home">Accueil</button>
+<button class="tab" data-page="history">Historique</button>
+<button class="tab" data-page="summary">Résumé</button>
+<button class="tab" data-page="vehicles">Véhicules</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card hero"><h2>Votre consommation</h2><p>Ajoutez vos pleins pour suivre automatiquement la consommation et le coût au kilomètre.</p><br><button class="btn" id="addHome">＋ Ajouter un nouveau plein</button></div>
+<div class="grid3" id="homeStats"></div>
+<div class="card"><div class="fill"><div><strong>Dernier plein</strong><div id="lastFill" class="fill-meta">Aucun plein enregistré.</div></div><button class="btn secondary" id="goHistory">Historique</button></div></div>
+</section>
+
+<section id="history" class="page">
+<div class="card"><div class="fill"><strong>Historique des pleins</strong><button class="btn" id="addHistory">＋ Ajouter</button></div></div>
+<div id="historyList"></div>
+</section>
+
+<section id="summary" class="page">
+<div class="card"><div class="form">
+<label>Du<input type="date" id="fromDate"></label><label>Au<input type="date" id="toDate"></label>
+<label>Véhicule<select id="summaryVehicle"></select></label>
+<div class="actions" style="align-items:end"><button class="btn secondary" id="resetDates">Tout</button><button class="btn" id="exportCsv">Exporter CSV</button><label class="btn secondary" style="justify-content:center;color:var(--text);cursor:pointer">Importer CSV<input id="importCsv" type="file" accept=".csv,text/csv" hidden></label></div>
+</div></div>
+<div class="grid3" id="summaryStats"></div>
+<div class="card"><div id="summaryDetail" class="empty">Pas assez de données pour calculer une consommation.</div></div>
+</section>
+
+<section id="vehicles" class="page">
+<div class="card"><div class="fill"><strong>Véhicules</strong><button class="btn" id="addVehicle">＋ Ajouter</button></div></div>
+<div id="vehicleList"></div>
+</section>
+</main>
+
+<div class="modal" id="modal"><div class="sheet"><h3 id="modalTitle">Ajouter un plein</h3><form id="fillForm"><input type="hidden" id="editIndex">
+<div class="form">
+<label>Date<input id="fDate" type="date" required></label>
+<label>Véhicule<select id="fVehicle" required></select></label>
+<label>Kilométrage<input id="fOdo" type="number" min="0" step="1" required></label>
+<label>Litres<input id="fLiters" type="number" min="0.001" step="0.01" required></label>
+<label>Prix total (€)<input id="fTotal" type="number" min="0" step="0.01" required></label>
+<div class="actions full"><button type="button" class="btn secondary" id="cancelFill">Annuler</button><button class="btn" type="submit">Enregistrer</button></div>
+</div></form></div></div>
+<div class="modal" id="vehicleModal"><div class="sheet"><h3 id="vehicleModalTitle">Ajouter un véhicule</h3><form id="vehicleForm"><input type="hidden" id="editVehicleIndex"><label>Nom du véhicule<input id="vehicleName" required maxlength="60"></label><br><div class="actions"><button type="button" class="btn secondary" id="cancelVehicle">Annuler</button><button class="btn" type="submit">Enregistrer</button></div></form></div></div>
+<script src="app.js"></script>
+</body>
+</html>
